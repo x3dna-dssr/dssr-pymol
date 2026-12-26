@@ -45,7 +45,7 @@ for mod in ("pymol.Qt", "PyQt5", "PyQt6"):
 
 # Global Constants & Configuration Mappings
 
-__DSSR_PLUGIN_VERSION__ = "v2.2.0-dev"
+__DSSR_PLUGIN_VERSION__ = "v2.2.0"
 DSSR_TIMEOUT_SECONDS = 300  # Default timeout in seconds (5 minutes)
 # Folders searched for x3dna-dssr when it is not on PyMOL's PATH (a GUI PyMOL
 # on macOS does not inherit the shell's PATH, so /usr/local/bin is often absent)

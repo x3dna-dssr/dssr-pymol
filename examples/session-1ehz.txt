@@ -1,7 +1,7 @@
 TITLE     The crystal structure of yeast phenylalanine tRNA at 1.93 A resolution
  ExecutiveLoad-Detail: Detected mmCIF
  CmdLoad: "./1ehz.cif" loaded as "1ehz".
-Loaded DSSR-PyMOL v2.2.0-dev (RNA 2D studio, Python/Qt)
+Loaded DSSR-PyMOL v2.2.0 (RNA 2D studio, Python/Qt)
 PyMOL>fetch 1ehz, type=cif
 PyMOL>dssr_select 1ehz, features
 Supported features: aminors, atom2bases, bulges, coaxstacks, gquadruplexes, hairpins, helices, iloops, junctions, multiplets, nonstack, nts, pairs, pseudoknots, splayunits, sssegments, stacks, stems, uturns
