@@ -102,7 +102,7 @@ Each `dssr_select` first colors the input selection gray; add `precolor=0` to ke
 
 A-minor labels end with DSSR's type: `type I` or `type II` for the classic A-minor geometries, and `type X` for other contacts between an adenine and the minor groove of a base pair. Type X includes interactions in which the adenine uses its Watson-Crick edge, such as A-amino kissing (Kang et al., 2009, *Mol. Cell* 33:784), so not every `aminors` item is a classic A-minor motif. In `dssr_gui`, filter with `"type X"` or `!"type X"` (quotes give a whole-word match, so `"type I"` does not match `type II`).
 
-Pseudoknots are defined by topology: any base pair that crosses another is assigned to a higher pseudoknot order, including isolated pairs in junction cores and pairs with nucleotide-like ligands.
+Pseudoknots are defined by topology: a canonical (WC or wobble) pair that crosses others is assigned to a higher pseudoknot order, including isolated pairs in junction cores and pairs with nucleotide-like ligands. Which of the crossing pairs carries the brackets is a convention, and for structures with several chains the result follows the chain order in the coordinate file (see the DSSR User Manual).
 
 Examples:
 * `dssr_select 1ehz, stems, 1`
