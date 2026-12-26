@@ -5367,8 +5367,92 @@ class Dssr2DLayout:
         if layout == "linear":
             return Dssr2DLayout.linear(model)
         if layout == "radiate":
-            return Dssr2DLayout.radiate(model)
-        return Dssr2DLayout._naview_layout(model)
+            points = Dssr2DLayout.radiate(model)
+        else:
+            points = Dssr2DLayout._naview_layout(model)
+        return Dssr2DLayout._place_detached_segments(model, points)
+
+    @staticmethod
+    def _place_detached_segments(model, points):
+        """Move strands without layout pairs (e.g., a ligand base) to free space.
+
+        NAView and radiate lay out such a strand as a tail of the previous one
+        or at the origin, on top of other nucleotides. Each one is placed next
+        to a pairing partner where it is farthest from all others, or else
+        below the diagram.
+        """
+        n = len(points)
+        if n <= 1 or not model.chain_breaks:
+            return points
+        points = list(points)
+        planar = set()
+        for i, j in enumerate(Dssr2DLayout._planar_pair_table(model)):
+            if j >= 0:
+                planar.add(i)
+        segments, start = [], 0
+        for break_after in sorted(model.chain_breaks):
+            if start <= break_after < n - 1:
+                segments.append((start, break_after))
+                start = break_after + 1
+        segments.append((start, n - 1))
+        detached = [
+            (a, b) for a, b in segments if not any(k in planar for k in range(a, b + 1))
+        ]
+        if not detached or len(detached) == len(segments):
+            return points
+
+        def dist(p, q):  # math.dist needs Python 3.8
+            return math.hypot(p[0] - q[0], p[1] - q[1])
+
+        moving = set(k for a, b in detached for k in range(a, b + 1))
+        steps = [
+            dist(points[k], points[k + 1])
+            for k in range(n - 1)
+            if k not in model.chain_breaks and k not in moving and k + 1 not in moving
+        ]
+        step = sorted(steps)[len(steps) // 2] if steps else 40.0
+        partners = {}
+        for pair in list(model.secondary_pairs) + list(model.noncanonical_pairs):
+            i, j = int(pair.get("i", -1)), int(pair.get("j", -1))
+            if 0 <= i < n and 0 <= j < n:
+                partners.setdefault(i, []).append(j)
+                partners.setdefault(j, []).append(i)
+
+        fixed = [k for k in range(n) if k not in moving]
+        for a, b in detached:
+            anchor = None
+            for k in range(a, b + 1):
+                for j in partners.get(k, []):
+                    if j in fixed:
+                        anchor = points[j]
+                        break
+                if anchor is not None:
+                    break
+            if anchor is None:  # no partner: a row below the diagram
+                xs = [points[k][0] for k in fixed]
+                y = max(points[k][1] for k in fixed) + 2.0 * step
+                x0 = 0.5 * (min(xs) + max(xs)) - 0.5 * step * (b - a)
+                for k in range(a, b + 1):
+                    points[k] = (x0 + step * (k - a), y)
+            else:  # the direction around the partner with the most room
+                best = None
+                for t in range(36):
+                    angle = 2.0 * math.pi * t / 36.0
+                    u = (math.cos(angle), math.sin(angle))
+                    cand = [
+                        (
+                            anchor[0] + u[0] * step * (1 + k - a),
+                            anchor[1] + u[1] * step * (1 + k - a),
+                        )
+                        for k in range(a, b + 1)
+                    ]
+                    room = min(dist(c, points[f]) for c in cand for f in fixed)
+                    if best is None or room > best[0]:
+                        best = (room, cand)
+                for k, c in zip(range(a, b + 1), best[1]):
+                    points[k] = c
+            fixed.extend(range(a, b + 1))
+        return points
 
     @staticmethod
     def radiate(model):
@@ -7002,6 +7086,8 @@ class Dssr2DEditor(QtWidgets.QWidget):
             segments.append((start, total - 1))
         if not segments:
             segments = [(0, total - 1)]
+        # A one-nt strand (e.g., a ligand base) gets no 5'/3' or chain labels
+        segments = [seg for seg in segments if seg[1] > seg[0]] or segments[:1]
 
         is_dark = getattr(self, "is_dark", False)
         term_color = QtGui.QColor(56, 189, 248) if is_dark else QtGui.QColor(15, 23, 42)
