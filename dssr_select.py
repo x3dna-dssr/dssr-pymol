@@ -25,6 +25,7 @@ import json
 import re
 import tempfile
 import os
+import shutil
 import sys
 import math
 import bisect
@@ -46,6 +47,9 @@ for mod in ("pymol.Qt", "PyQt5", "PyQt6"):
 
 __DSSR_PLUGIN_VERSION__ = "v2.2.0-dev"
 DSSR_TIMEOUT_SECONDS = 300  # Default timeout in seconds (5 minutes)
+# Folders searched for x3dna-dssr when it is not on PyMOL's PATH (a GUI PyMOL
+# on macOS does not inherit the shell's PATH, so /usr/local/bin is often absent)
+DSSR_EXE_DIRS = ("/usr/local/bin", "/opt/homebrew/bin", "~/bin", "~/.local/bin")
 DSSR_LARGE_STRUCTURE_THRESHOLD = 20000  # Atom count threshold for warning
 
 # Window geometry defaults (width, height), and splitter widths: sidebar + 2D studio
@@ -415,7 +419,13 @@ class DssrUtils:
         s = DssrUtils.unquote(exe).strip()
         if s:
             s = os.path.expanduser(s)
-        return s or "x3dna-dssr"
+        s = s or "x3dna-dssr"
+        if not os.path.dirname(s) and not shutil.which(s):
+            for folder in DSSR_EXE_DIRS:
+                path = os.path.join(os.path.expanduser(folder), s)
+                if os.path.isfile(path) and os.access(path, os.X_OK):
+                    return path
+        return s
 
     @staticmethod
     def error_msg(error):
@@ -484,8 +494,15 @@ class DssrUtils:
             )
         except OSError as exc:
             err_msg = exc.strerror if getattr(exc, "strerror", None) else str(exc)
+            hint = ""
+            if isinstance(exc, FileNotFoundError):
+                hint = (
+                    "; put x3dna-dssr on the PATH or give its full path,"
+                    " e.g., exe=/path/to/x3dna-dssr"
+                )
             raise CmdException(
-                'Cannot execute %s with exe="%s": %s' % (operation, args[0], err_msg)
+                'Cannot execute %s with exe="%s": %s%s'
+                % (operation, args[0], err_msg, hint)
             )
 
         if result.returncode:
@@ -1106,7 +1123,9 @@ class DssrParser:
         if feature == "aminors":
             ds = entry.get("desc_short", "")
             dl = entry.get("desc_long", "")
-            return "%d: %s" % (i, ds if ds else dl)
+            t = str(entry.get("type", "")).strip()
+            type_str = (", type %s" % t) if t else ""
+            return "%d: %s%s" % (i, ds if ds else dl, type_str)
 
         if feature == "nts":
             nt_id = DssrUtils.format_unit_id(entry.get("nt_id", "?"))
@@ -2549,6 +2568,8 @@ class DssrGuiDialog(QtWidgets.QDialog if QtWidgets else object):
             text = "Filter (e.g. canonical, !canonical, G-U, A+A, Hoogsteen)..."
         elif feat == "nts":
             text = "Filter (e.g. modified, !modified, PSU)..."
+        elif feat == "aminors":
+            text = 'Filter (e.g. "type X", !"type X")...'
         else:
             label = FEATURE_LABELS.get(feat, feat)
             text = "Filter %s (match, !negation)..." % label

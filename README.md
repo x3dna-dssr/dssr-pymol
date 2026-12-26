@@ -37,8 +37,18 @@
 
 #### Requirements
 1. **PyMOL**: Modern PyMOL (v2.x or v3.x, open-source or incentive build) with Python 3 and PyQt5/PyQt6. SVG export also requires the QtSvg module (included in standard PyQt5/PyQt6 installations); without it, diagrams are exported as PNG.
-2. **DSSR (`x3dna-dssr`)**: The `x3dna-dssr` command-line executable must be installed and accessible in your system `PATH` (or configured via the plugin).
-   * Available from [Columbia Technology Ventures](https://inventions.techventures.columbia.edu/technologies/dssr-an-integrated-software--CU20391).
+2. **DSSR (`x3dna-dssr`)**: The `x3dna-dssr` command-line executable, available from [Columbia Technology Ventures](https://inventions.techventures.columbia.edu/technologies/dssr-an-integrated-software--CU20391). The plugin is tested with DSSR v2.9.4 and also works well with v1.9.10.
+
+#### Making `x3dna-dssr` visible to PyMOL
+PyMOL started from the Dock or Finder on macOS (or from a desktop menu) does not see the `PATH` set in your shell, so `x3dna-dssr` may not be found even though it runs in a terminal. The plugin handles this in three ways, tried in order:
+1. Your `exe=` argument, if given, e.g., `dssr_select 1ehz, stems, 1, exe=/path/to/x3dna-dssr`.
+2. The `PATH` that PyMOL sees.
+3. The common folders `/usr/local/bin`, `/opt/homebrew/bin`, `~/bin`, and `~/.local/bin`.
+
+If `x3dna-dssr` is elsewhere, either pass `exe=` or add its folder to PyMOL's `PATH` with this line at the top of your `~/.pymolrc`:
+```text
+import os; os.environ["PATH"] = "/path/to/folder:" + os.environ.get("PATH", "")
+```
 
 #### Installation
 1. Download `dssr_select.py` from the root of this repository.
@@ -89,6 +99,10 @@ Supported features: `pairs`, `stems`, `helices`, `hairpins`, `bulges`, `iloops`,
 The `index` selects one item (1, 2, ...); `index=0` lists all detected items, and `index=-1` selects all of them.
 
 Each `dssr_select` first colors the input selection gray; add `precolor=0` to keep the colors of earlier selections.
+
+A-minor labels end with DSSR's type: `type I` or `type II` for the classic A-minor geometries, and `type X` for other contacts between an adenine and the minor groove of a base pair. Type X includes interactions in which the adenine uses its Watson-Crick edge, such as A-amino kissing (Kang et al., 2009, *Mol. Cell* 33:784), so not every `aminors` item is a classic A-minor motif. In `dssr_gui`, filter with `"type X"` or `!"type X"` (quotes give a whole-word match, so `"type I"` does not match `type II`).
+
+Pseudoknots are defined by topology: any base pair that crosses another is assigned to a higher pseudoknot order, including isolated pairs in junction cores and pairs with nucleotide-like ligands.
 
 Examples:
 * `dssr_select 1ehz, stems, 1`
