@@ -37,7 +37,7 @@
 
 #### Requirements
 1. **PyMOL**: Modern PyMOL (v2.x or v3.x, open-source or incentive build) with Python 3 and PyQt5/PyQt6. SVG export also requires the QtSvg module (included in standard PyQt5/PyQt6 installations); without it, diagrams are exported as PNG.
-2. **DSSR (`x3dna-dssr`)**: The `x3dna-dssr` command-line executable, available from [Columbia Technology Ventures](https://inventions.techventures.columbia.edu/technologies/dssr-an-integrated-software--CU20391). The plugin is tested with the current release, DSSR v2.10.0. DSSR has been stable over the years: even v1.9.10, the pre-licensing release from 2020 that accompanied the original DSSR-PyMOL paper, works well with the plugin; it remains freely downloadable from [github.com/x3dna-dssr](https://github.com/x3dna-dssr).
+2. **DSSR (`x3dna-dssr`)**: The `x3dna-dssr` command-line executable, available from [Columbia Technology Ventures](https://inventions.techventures.columbia.edu/technologies/dssr-an-integrated-software--CU20391), which offers an academic license at no cost. The plugin is tested with the current release, DSSR v2.10.0. DSSR has been stable over the years: even v1.9.10, the pre-licensing release from 2020 that accompanied the original DSSR-PyMOL paper, works well with the plugin; it remains freely downloadable from [github.com/x3dna-dssr](https://github.com/x3dna-dssr).
 
 #### Making `x3dna-dssr` visible to PyMOL
 PyMOL started from the Dock or Finder on macOS (or from a desktop menu) does not see the `PATH` set in your shell, so `x3dna-dssr` may not be found even though it runs in a terminal. The plugin handles this in three ways, tried in order:
