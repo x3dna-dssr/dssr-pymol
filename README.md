@@ -12,7 +12,7 @@
 * **Interactive 2D RNA Layout Studio (`dssr_2d`)**:
   * Pure-Python, dependency-free layout engine ported from the JavaScript NAView loop-decomposition implementation in ViennaRNA/fornac (`naview.js`).
   * Multiple layout projections: **Standard NAView**, **Circular**, **Linear (arc)**, and **Radiate**.
-  * Automated tRNA cloverleaf topology recognition and standardized orientation (acceptor stem pointing down, anticodon arm pointing up).
+  * Automated tRNA cloverleaf topology recognition and cloverleaf orientation (acceptor stem up, anticodon arm down, D arm left, T arm right).
   * Direct visualization of non-canonical (non-WC/Wobble) base pairs as curved tertiary arcs.
 * **Bidirectional 2D ⟷ 3D Selection Linking**:
   * Interactive canvas picking (click, box select, or brush tool `B`) mirrors directly to PyMOL 3D viewport selections.

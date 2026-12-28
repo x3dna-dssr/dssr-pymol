@@ -5270,7 +5270,7 @@ class Dssr2DLayout:
 
     @staticmethod
     def _standardize_trna_orientation(model, points):
-        """Orient tRNA with acceptor stem down, anticodon arm up."""
+        """Orient tRNA with acceptor stem up, anticodon arm down (Quigley & Rich, 1976)."""
         try:
             topology = Dssr2DLayout._detect_trna_topology(model)
         except Exception:
@@ -5294,7 +5294,7 @@ class Dssr2DLayout:
         vector_y = outer_center[1] - inner_center[1]
         if math.hypot(vector_x, vector_y) > 1.0e-8:
             current_angle = math.atan2(vector_y, vector_x)
-            points = Dssr2DLayout._rotate(points, math.pi / 2.0 - current_angle)
+            points = Dssr2DLayout._rotate(points, -math.pi / 2.0 - current_angle)
 
         if len(arms) >= 3:
             d_indices = list(
@@ -5315,7 +5315,7 @@ class Dssr2DLayout:
             v_start, v_end = int(arms[1]["outer_j"]) + 1, int(arms[2]["outer_i"])
             if 3 <= v_end - v_start <= 7:
                 p1, p2 = points[v_start - 1], points[v_end]
-                ctrl = (max(p1[0], p2[0]) + 48.0, min(p1[1], p2[1]) - 68.0)
+                ctrl = (max(p1[0], p2[0]) + 48.0, max(p1[1], p2[1]) + 68.0)
                 Dssr2DLayout._quadratic_equal(
                     range(v_start, v_end), p1, p2, ctrl, points
                 )
