@@ -3047,7 +3047,7 @@ class DssrGuiDialog(QtWidgets.QDialog if QtWidgets else object):
             if cmd.count_atoms(scope, state=state) <= 0:
                 raise CmdException("No atoms found in '%s'." % scope)
 
-            name = DssrCmd._unused_name("dssr_blocks")
+            name = DssrCmd._unused_name("dssr_block")
             DssrCmd.dssr_block(
                 selection=scope,
                 state=state,
